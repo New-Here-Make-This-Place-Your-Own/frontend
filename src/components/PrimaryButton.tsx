@@ -1,71 +1,25 @@
 import { ReactNode } from 'react';
-import { StyleSheet, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { entry } from '../theme/entry';
+import { Squish } from './FieldUI';
+import { glow, palette, radii, type } from '@/theme/pop';
+import { entry } from '@/theme/entry';
 
-import { borders, colors, fonts, radii, shadow, spacing } from '../theme/tokens';
+type Props = { label: string; onPress: () => void; disabled?: boolean; loading?: boolean; icon?: ReactNode; variant?: 'default' | 'entry' | 'entryGradient' };
 
-type Props = {
-  label: string;
-  onPress: () => void;
-  disabled?: boolean;
-  loading?: boolean;
-  icon?: ReactNode;
-  variant?: 'default' | 'entry' | 'entryGradient';
-};
-
+/** Full-width call to action used by the entry flow and system screens. */
 export function PrimaryButton({ label, onPress, disabled, loading, icon, variant = 'default' }: Props) {
-  const isEntry = variant !== 'default';
-  return (
-    <TouchableOpacity
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityState={{ disabled: Boolean(disabled || loading), busy: Boolean(loading) }}
-      disabled={disabled || loading}
-      activeOpacity={0.85}
-      style={[isEntry ? styles.entryShadow : shadow.button, disabled && styles.disabled]}
-    >
-      <LinearGradient
-        colors={variant === 'entryGradient' ? entry.gradient : isEntry ? [entry.colors.coral, entry.colors.coral] : colors.gradientGold}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
-        style={[styles.button, isEntry && styles.entryButton]}
-      >
-        {loading ? (
-          <ActivityIndicator color={isEntry ? entry.colors.white : colors.ink} />
-        ) : (
-          <>
-            {!isEntry && icon}
-            <Text style={[styles.label, isEntry && styles.entryLabel]}>{label}</Text>
-            {isEntry && icon}
-          </>
-        )}
-      </LinearGradient>
-    </TouchableOpacity>
-  );
+  const fill = variant === 'entryGradient' ? entry.gradient : [palette.coral600, palette.coral600] as const;
+  return <Squish label={label} onPress={onPress} disabled={disabled || loading} style={[styles.shadow, (disabled || loading) && { opacity: 0.5 }]}>
+    <LinearGradient colors={fill} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.button}>
+      {loading ? <ActivityIndicator color={palette.white} /> : <View style={styles.row}><Text style={styles.label}>{label}</Text>{icon}</View>}
+    </LinearGradient>
+  </Squish>;
 }
 
 const styles = StyleSheet.create({
-  entryShadow: { shadowColor: entry.colors.coral, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 9, elevation: 4, borderRadius: 999 },
-  entryButton: { minHeight: 56, borderWidth: 0, borderRadius: 999, paddingHorizontal: 20 },
-  entryLabel: { fontFamily: entry.fonts.semibold, fontSize: 12, letterSpacing: 1, color: entry.colors.white, textAlign: 'center', textTransform: 'uppercase' },
-  button: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.lg,
-    paddingHorizontal: spacing.xxl,
-    borderRadius: radii.xl,
-    borderWidth: borders.standard,
-    borderColor: colors.ink,
-  },
-  label: {
-    fontFamily: fonts.outfitExtraBold,
-    fontSize: 16,
-    color: colors.ink,
-  },
-  disabled: {
-    opacity: 0.5,
-  },
+  shadow: { borderRadius: radii.pill, ...glow(palette.coral600, 0.28) },
+  button: { minHeight: 56, borderRadius: radii.pill, paddingHorizontal: 22, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  label: { ...type.button, fontSize: 16 },
 });

@@ -10,17 +10,11 @@ import { EntryBack, EntryHeading, EntryIcon, EntryMessage, ui } from '@/componen
 import { useProfile } from '@/providers/profile-provider';
 import { deviceTimezone, submitOnboarding } from '@/lib/backend';
 import { birthDateFromParts, detailsError, INTERESTS, onboardingPayload, SelectedPlace } from '@/lib/onboarding';
+import { CategorySticker } from '@/components/Stickers';
+import { categoryOf } from '@/theme/pop';
 import { entry } from '@/theme/entry';
 import { entryAssets } from '@/theme/entry-assets';
 
-const interestArt = [
-  { icon: entryAssets.interests.imgContainer8, tint: '#ffe6db' },
-  { icon: entryAssets.interests.imgContainer2, tint: '#fef7da' },
-  { icon: entryAssets.interests.imgContainer3, tint: '#ffe6db' },
-  { icon: entryAssets.interests.imgContainer5, tint: '#e5f7ed' },
-  { icon: entryAssets.interests.imgContainer6, tint: '#f1ecfc' },
-  { icon: entryAssets.interests.imgContainer7, tint: '#fcebe4' },
-];
 type Step = 'location' | 'details' | 'interests' | 'complete';
 
 export function OnboardingPersonalizeScreen() {
@@ -81,8 +75,8 @@ export function OnboardingPersonalizeScreen() {
       <LinearGradient colors={['rgba(252,249,243,0.1)', 'rgba(252,249,243,0.45)', entry.colors.paper]} locations={[0, 0.7, 1]} style={StyleSheet.absoluteFill} />
     </View>
     <View style={styles.completionBody}>
-      <View style={styles.inline}><EntryIcon source={entryAssets.completion.imgContainer} size={20} /><Text style={ui.eyebrow}>Threshold crossed</Text></View>
-      <EntryHeading title="Your map is waiting." subtitle="“Every place you discover makes it a little more yours.”" />
+      <View style={styles.inline}><EntryIcon source={entryAssets.completion.imgContainer} size={20} /><Text style={ui.eyebrow}>You’re all set</Text></View>
+      <EntryHeading title="Your map is waiting." subtitle="Every place you discover makes it a little more yours." />
       <LinearGradient colors={['#fffcf6', '#fff3eb']} style={styles.readyCard}>
         <View style={styles.readyBadge}><EntryIcon source={entryAssets.completion.imgContainer2} size={24} /></View>
         <View style={{ flex: 1, gap: 4 }}><Text style={[ui.label, { color: '#855300' }]}>{result.city_name}</Text><Text style={ui.body}>{result.city_status === 'ready' ? 'Your city is ready to explore.' : result.city_status === 'failed' ? 'Your location is saved. You can retry city discovery from your home screen.' : 'Your city is taking shape. Your first discoveries are on their way.'}</Text></View>
@@ -97,7 +91,7 @@ export function OnboardingPersonalizeScreen() {
       <EntryHeading title={'Where are you\nexploring?'} subtitle="This becomes the city you slowly uncover." />
       <PlacePicker initialPlace={place} onSelect={setPlace} />
       <View style={[ui.card, { marginTop: 4 }]}>
-        <Text style={ui.eyebrow}>{place ? 'Selected terroir' : 'Your next chapter'}</Text>
+        <Text style={ui.eyebrow}>{place ? 'Your city' : 'Your next chapter'}</Text>
         <Text style={styles.placeName}>{place ? locationName + (place.country ? ',\n' + place.country : '') : 'Every city starts\nwith a little curiosity.'}</Text>
         <LinearGradient colors={['#dfe8f8', '#eee5f4']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.locationMap}>
           <View style={[styles.mapHalo, !place && { opacity: 0.3 }]}><View style={styles.mapPin}><View style={styles.pinCenter} /></View></View>
@@ -123,16 +117,16 @@ export function OnboardingPersonalizeScreen() {
       <View style={{ marginTop: 28 }}><PrimaryButton variant="entry" label="Continue" onPress={advanceDetails} icon={arrow} /></View>
     </>}
     {step === 'interests' && <>
-      <View style={{ gap: 12 }}><EntryHeading title="What pulls you outside?" /><Text style={ui.body}>We’ll use this to shape the kinds of places, hushed corners, and curator prompts you discover.</Text></View>
+      <View style={{ gap: 12 }}><EntryHeading title="What pulls you outside?" /><Text style={ui.body}>Pick what you love. We’ll lean your daily prompts and weekly riddles that way.</Text></View>
       <View style={styles.lenses}>
         <View style={styles.lensIcon}><EntryIcon source={entryAssets.interests.imgContainer1} size={20} /></View>
-        <View style={{ flex: 1, gap: 4 }}><Text style={styles.lensTitle}>Curiosity Lenses</Text><Text accessibilityLiveRegion="polite" style={styles.lensSubtitle}>{interests.length} of {INTERESTS.length} perspectives calibrated</Text></View>
+        <View style={{ flex: 1, gap: 4 }}><Text style={styles.lensTitle}>Your interests</Text><Text accessibilityLiveRegion="polite" style={styles.lensSubtitle}>{interests.length} of {INTERESTS.length} selected</Text></View>
         <View style={styles.counter}><Text style={styles.counterText}>{interests.length} / {INTERESTS.length}</Text></View>
       </View>
       <View style={styles.tiles}>{INTERESTS.map((option, index) => {
         const selected = interests.includes(option.id);
-        return <Pressable key={option.id} accessibilityRole="checkbox" accessibilityLabel={option.title} accessibilityState={{ checked: selected, disabled: busy }} disabled={busy} onPress={() => setInterests(prev => selected ? prev.filter(id => id !== option.id) : [...prev, option.id])} style={({ pressed }) => [styles.tile, selected && styles.selectedTile, pressed && ui.pressed]}>
-          <View style={[styles.tileIcon, { backgroundColor: interestArt[index].tint }]}><EntryIcon source={interestArt[index].icon} size={18} /></View>
+        return <Pressable key={option.id} accessibilityRole="checkbox" accessibilityLabel={option.title} accessibilityState={{ checked: selected, disabled: busy }} disabled={busy} onPress={() => setInterests(prev => selected ? prev.filter(id => id !== option.id) : [...prev, option.id])} style={({ pressed }) => [styles.tile, selected && { backgroundColor: categoryOf(option.categories[0]).tint, borderColor: categoryOf(option.categories[0]).hue }, pressed && ui.pressed]}>
+          <CategorySticker category={option.categories[0]} size={42} />
           {selected && <View style={styles.check}><EntryIcon source={entryAssets.interests.imgContainer4} size={10} /></View>}
           <Text style={styles.tileTitle}>{option.title}</Text><Text style={styles.tileDescription}>{option.description}</Text>
         </Pressable>;
@@ -146,30 +140,30 @@ export function OnboardingPersonalizeScreen() {
 const styles = StyleSheet.create({
   inline: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   placeName: { fontFamily: entry.fonts.serif, fontSize: 26, lineHeight: 34, color: entry.colors.ink },
-  locationMap: { height: 224, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginVertical: 8 },
+  locationMap: { height: 224, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginVertical: 8 },
   mapHalo: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#fac9c4', alignItems: 'center', justifyContent: 'center', shadowColor: entry.colors.coral, shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: 0 } },
   mapPin: { width: 20, height: 20, borderWidth: 2, borderColor: '#fff', borderRadius: 10, backgroundColor: entry.colors.coral, alignItems: 'center', justifyContent: 'center' },
   pinCenter: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#fff' },
   detailsFields: { marginTop: 20, gap: 38 },
   detailLabel: { ...ui.eyebrow, color: entry.colors.subtle },
   nameField: { gap: 6, borderBottomWidth: 1, borderBottomColor: '#e5e2dc' },
-  nameInput: { flex: 1, minWidth: 0, fontFamily: entry.fonts.italic, fontSize: 22, color: entry.colors.ink, paddingVertical: 8 },
+  nameInput: { flex: 1, minWidth: 0, fontFamily: entry.fonts.sans, fontSize: 22, color: entry.colors.ink, paddingVertical: 8 },
   dateRow: { flexDirection: 'row', gap: 12 },
-  dateField: { flex: 1, minWidth: 0, borderWidth: 1, borderColor: '#eee9df', backgroundColor: '#fdfbf7', borderRadius: 12, padding: 12, gap: 6 },
+  dateField: { flex: 1, minWidth: 0, borderWidth: 1.5, borderColor: '#F0E4D6', backgroundColor: '#fff', borderRadius: 16, padding: 12, gap: 6 },
   dateInput: { fontFamily: entry.fonts.serif, fontSize: 22, color: entry.colors.ink, padding: 0 },
   lenses: { ...ui.card, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 },
   lensIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#fff0d4', alignItems: 'center', justifyContent: 'center' },
   lensTitle: { fontFamily: entry.fonts.serif, fontSize: 22, color: entry.colors.ink },
-  lensSubtitle: { fontFamily: entry.fonts.italic, fontSize: 13, color: entry.colors.subtle },
-  counter: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: '#e0f2fe' },
-  counterText: { fontFamily: entry.fonts.bold, fontSize: 10, color: '#0284c7' },
+  lensSubtitle: { fontFamily: entry.fonts.sans, fontSize: 13, color: entry.colors.subtle },
+  counter: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: '#FFF1CC' },
+  counterText: { fontFamily: entry.fonts.bold, fontSize: 12, color: '#7A5300' },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  tile: { width: '47%', flexGrow: 1, padding: 16, minHeight: 186, borderWidth: 1, borderColor: '#f0eee6', borderRadius: 12, backgroundColor: '#fff', gap: 8 },
+  tile: { width: '46%', flexGrow: 1, padding: 16, minHeight: 176, borderWidth: 2, borderColor: 'transparent', borderRadius: 24, backgroundColor: '#fff', gap: 8 },
   selectedTile: { backgroundColor: '#fff4ed', borderColor: entry.colors.coral, shadowColor: entry.colors.coral, shadowOpacity: 0.15, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } },
   tileIcon: { width: 40, height: 40, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
-  check: { position: 'absolute', top: 12, right: 12, width: 24, height: 24, borderRadius: 12, backgroundColor: entry.colors.coral, alignItems: 'center', justifyContent: 'center' },
-  tileTitle: { fontFamily: entry.fonts.serif, fontSize: 22, lineHeight: 28, color: entry.colors.ink },
-  tileDescription: { fontFamily: entry.fonts.italic, fontSize: 14, lineHeight: 20, color: entry.colors.muted },
+  check: { position: 'absolute', top: 12, right: 12, width: 24, height: 24, borderRadius: 12, backgroundColor: entry.colors.ink, alignItems: 'center', justifyContent: 'center' },
+  tileTitle: { fontFamily: entry.fonts.serif, fontSize: 19, lineHeight: 23, color: entry.colors.ink },
+  tileDescription: { fontFamily: entry.fonts.sans, fontSize: 14, lineHeight: 20, color: entry.colors.muted },
   footnote: { fontFamily: entry.fonts.serif, fontSize: 14, lineHeight: 20, textAlign: 'center', color: entry.colors.muted },
   completionMap: { height: 386, borderBottomLeftRadius: 12, borderBottomRightRadius: 12, overflow: 'hidden' },
   mapCenter: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },

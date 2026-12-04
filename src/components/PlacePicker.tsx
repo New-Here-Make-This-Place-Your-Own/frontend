@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import * as Location from 'expo-location';
 import { apiRequest } from '@/lib/api';
+import { LocateFixed } from 'lucide-react-native';
 import { entry } from '@/theme/entry';
 import { entryAssets } from '@/theme/entry-assets';
 import { EntryIcon, ui } from './EntryUI';
@@ -65,8 +66,8 @@ export function PlacePicker({ onSelect, initialPlace }: { onSelect: (place: Plac
       cancelPending(); setQuery([item.name, item.region, item.country].filter(Boolean).join(", ")); setSelected(true); setError(''); onSelect(item);
     }}><Text style={styles.label}>{[item.name, item.region, item.country].filter(Boolean).join(", ")}</Text></TouchableOpacity>)}
     <TouchableOpacity accessibilityRole="button" style={styles.detect} onPress={detect} disabled={detecting}>
-      {detecting ? <ActivityIndicator size="small" color={entry.colors.coral} /> : <EntryIcon source={entryAssets.location.imgContainer1} size={18} />}
-      <Text style={styles.detectText}>{detecting ? 'Finding your coordinates…' : 'Use my current\ncoordinates'}</Text>
+      {detecting ? <ActivityIndicator size="small" color={entry.colors.coral} /> : <LocateFixed size={18} color={entry.colors.rust} />}
+      <Text style={styles.detectText}>{detecting ? 'Finding where you are…' : 'Use my current location'}</Text>
     </TouchableOpacity>
     {selected ? <Text accessibilityLiveRegion="polite" style={styles.status}>Location selected</Text> : null}
     {error ? <Text accessibilityRole="alert" style={ui.error}>{error}</Text> : null}

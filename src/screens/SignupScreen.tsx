@@ -26,9 +26,9 @@ export function SignupScreen({ onSubmit, loading, error }: {
       <EntryHeading eyebrow="New Here" title="Start somewhere new." subtitle="“Even if you’ve lived there for years.”" />
     </View>
     <View style={styles.fields}>
-      <EntryField inset label="Email" icon={entryAssets.signup.imgContainer1} placeholder="wanderer@new.here" keyboardType="email-address" autoComplete="email" autoCorrect={false} autoCapitalize="none" value={email} onChangeText={setEmail} editable={!loading} />
-      <EntryField inset label="Password" password placeholder="A cipher known only to your compass" autoComplete="new-password" value={password} onChangeText={setPassword} editable={!loading} />
-      <EntryField inset label="Re-type password" password placeholder="Re-inscribe cipher to confirm" autoComplete="new-password" value={confirmation} onChangeText={value => { setConfirmation(value); setConfirmationError(''); }} editable={!loading} onSubmitEditing={submit} />
+      <EntryField inset label="Email" icon={entryAssets.signup.imgContainer1} placeholder="you@example.com" keyboardType="email-address" autoComplete="email" autoCorrect={false} autoCapitalize="none" value={email} onChangeText={setEmail} editable={!loading} />
+      <EntryField inset label="Password" password placeholder="At least 8 characters" autoComplete="new-password" value={password} onChangeText={setPassword} editable={!loading} />
+      <EntryField inset label="Re-type password" password placeholder="Type it again" autoComplete="new-password" value={confirmation} onChangeText={value => { setConfirmation(value); setConfirmationError(''); }} editable={!loading} onSubmitEditing={submit} />
       <Text style={styles.hint}>Use at least 8 characters.</Text>
       <EntryMessage error>{confirmationError || error}</EntryMessage>
       <PrimaryButton variant="entry" label="Create account" loading={loading} onPress={submit} icon={<EntryIcon source={entryAssets.signup.imgContainer2} size={16} />} />
