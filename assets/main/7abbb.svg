@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="224" height="224" viewBox="0 0 224 224" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="SVG" opacity="0.15">
+<path id="Vector" d="M8.96 112C8.96 168.869 55.1307 215.04 112 215.04C168.869 215.04 215.04 168.869 215.04 112C215.04 55.1307 168.869 8.96 112 8.96C55.1307 8.96 8.96 55.1307 8.96 112V112" stroke="#C4E7FF" stroke-width="1.68" stroke-dasharray="4.48 6.72"/>
+<path id="Vector_2" d="M35.84 112C35.84 154.034 69.9662 188.16 112 188.16C154.034 188.16 188.16 154.034 188.16 112C188.16 69.9662 154.034 35.84 112 35.84C69.9662 35.84 35.84 69.9662 35.84 112V112" stroke="#C4E7FF" stroke-width="1.12"/>
+<path id="Vector_3" d="M62.72 112C62.72 139.198 84.8016 161.28 112 161.28C139.198 161.28 161.28 139.198 161.28 112C161.28 84.8016 139.198 62.72 112 62.72C84.8016 62.72 62.72 84.8016 62.72 112V112" stroke="#C4E7FF" stroke-width="1.12" stroke-dasharray="2.24 4.48"/>
+<path id="Vector_4" d="M112 8.96V215.04M8.96 112H215.04" stroke="#C4E7FF" stroke-width="1.12"/>
+<path id="Vector_5" d="M40.32 40.32L183.68 183.68M183.68 40.32L40.32 183.68" stroke="#C4E7FF" stroke-width="0.672" stroke-dasharray="2.24 8.96"/>
+<g id="Vector_6">
+<path d="M112 26.88L118.72 53.76L112 47.04L105.28 53.76L112 26.88" fill="#C4E7FF"/>
+<path d="M112 26.88L118.72 53.76L112 47.04L105.28 53.76L112 26.88" stroke="#C4E7FF" stroke-width="2.24"/>
+</g>
+</g>
+</svg>

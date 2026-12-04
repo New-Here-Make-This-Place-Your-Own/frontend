@@ -1,30 +1,15 @@
-import { FormPage } from '../components/FormPage';
 import { useProfile } from '../providers/profile-provider';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { CompleteQuestModal } from '../components/CompleteQuestModal';
 import { City, CompletionTarget, CuratorResponse, DailyQuest, getCity, getCuratorQuest, getDailyQuests, retryCityDiscovery } from '../lib/backend';
-import { ActivityIndicator, AppState, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-
-import { TreePalm, Sun, Clock, RefreshCw, Sparkles } from 'lucide-react-native';
-
-import { Card } from '../components/Card';
-import { borders, colors, fonts, radii, spacing } from '../theme/tokens';
-// Category -> icon/gradient, since the backend returns arbitrary category
-// strings but the design has two fixed visual treatments (mint "anchor",
-// coral "vibe"). Extend this as more categories get real card treatments.
-const CARD_STYLE_BY_SLOT: Record<number, { gradient: readonly [string, string]; icon: typeof TreePalm; badge: string }> = {
-  0: { gradient: colors.gradientMint, icon: TreePalm, badge: 'Anchor Quest' },
-  1: { gradient: colors.gradientCoral, icon: Sun, badge: 'Sensory Vibe' },
-};
-
-function timeUntil(expiresAt: string, now: number): string {
-  const diffMs = new Date(expiresAt).getTime() - now;
-  if (diffMs <= 0) return 'Expired';
-  const hours = Math.floor(diffMs / (1000 * 60 * 60));
-  const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-  return `${hours}h ${minutes}m`;
-}
+import { ActivityIndicator, AppState, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { FieldPage, FieldButton, FieldNotice, field } from '@/components/FieldUI';
+import { mainAssets } from '@/theme/main-assets';
+import { entry } from '@/theme/entry';
+import { timeRemaining } from '@/lib/journal';
 
 export function DailyHomeScreen() {
   const { profile } = useProfile();
@@ -89,221 +74,47 @@ export function DailyHomeScreen() {
     if (dailyExpired || curatorExpired || cooldownEnded || curator?.reason === 'city_not_ready') void fetchQuests();
   }, [now, quests, curator, fetchQuests]);
 
-  return (
-    <FormPage>
-      {target && <CompleteQuestModal key={target.id} target={target} onClose={() => setTarget(null)} onCompleted={() => { setTarget(null); revision.current++; inFlight.current = false; void fetchQuests(); }} />}
-      <View style={styles.header}>
-        <View style={styles.headerCopy}>
-          <Text style={styles.greeting}>Hey {profile?.first_name || 'Wanderer'}! 👋</Text>
-          <View style={styles.brandRow}>
-            <Text style={styles.brand}>New Here</Text>
-            <Text style={styles.dot}>·</Text>
-            <View style={styles.locationBadge}>
-              <Sparkles size={14} color={colors.ink} />
-              <Text style={styles.locationText}>{city?.name || 'Your neighborhood'}</Text>
-            </View>
-          </View>
-        </View>
-        <View style={styles.avatarRing}>
-          <View style={styles.avatar} />
-        </View>
-      </View>
-
-      <View style={styles.philosophy}>
-        <Text style={styles.philosophyLabel}>Today&apos;s Philosophy</Text>
-        <Text style={styles.philosophyQuote}>
-          The real voyage of discovery consists not in seeking new landscapes, but in having new
-          eyes.
-        </Text>
-      </View>
-
-      {quests && quests[0] && (
-        <View style={styles.timer}>
-          <View style={styles.timerIcon}>
-            <Clock size={18} color={colors.ink} />
-          </View>
-          <View style={styles.timerText}>
-            <Text style={styles.timerLabel}>Next prompts in</Text>
-            <Text style={styles.timerValue}>{timeUntil(quests[0].expires_at, now)}</Text>
-          </View>
-          <TouchableOpacity style={styles.resetChip} onPress={fetchQuests}>
-            <RefreshCw size={16} color={colors.ink} />
-            <Text style={styles.resetLabel}>Refresh</Text>
-          </TouchableOpacity>
-        </View>
-      )}
-
-      <View style={styles.prompts}>
-        <Text style={styles.sectionTitle}>Explore Today&apos;s Quests</Text>
-
-        {!quests && !error && <ActivityIndicator style={styles.loader} />}
-        {error && <TouchableOpacity onPress={fetchQuests}><Text style={styles.errorText}>{error} Tap to retry.</Text></TouchableOpacity>}
-
-        {quests?.length === 0 && <Text style={styles.cardSubtext}>You have explored every available daily quest. You can still finish quests in Past Quests.</Text>}
-        {quests?.map((quest, index) => {
-          const style = CARD_STYLE_BY_SLOT[index];
-          if (!style) return null; // more than 2 quests isn't designed for yet
-          const Icon = style.icon;
-
-          return (
-            <Card key={quest.id} gradient={style.gradient}>
-              <View style={styles.cardHeader}>
-                <View style={styles.badge}>
-                  <Text style={styles.badgeLabel}>{style.badge}</Text>
-                </View>
-                <Icon size={24} color={colors.ink} />
-              </View>
-              <View style={styles.cardBody}>
-                <Text style={styles.cardTitle}>{quest.prompt}</Text>
-              </View>
-              {quest.status !== 'completed' ? (
-                <TouchableOpacity style={styles.captureButton} onPress={() => setTarget({ id: quest.id, kind: 'daily', prompt: quest.prompt })}>
-                  <Text style={styles.captureLabel}>📍 Capture Moment & Drop Pin</Text>
-                </TouchableOpacity>
-              ) : <Text style={styles.cardSubtext}>Completed ✓</Text>}
-            </Card>
-          );
-        })}
-
-        <Card>
-          <Text style={styles.sectionTitle}>Curator Quest</Text>
-          {city?.status === 'failed' && <TouchableOpacity style={styles.captureButton} onPress={retryDiscovery} disabled={retrying}>
-            <Text style={styles.captureLabel}>{retrying ? 'Starting discovery…' : 'Retry place discovery'}</Text>
-          </TouchableOpacity>}
-          {curatorError ? <TouchableOpacity onPress={fetchQuests}><Text style={styles.errorText}>{curatorError} Tap to retry.</Text></TouchableOpacity> : null}
-          {!curator && !curatorError && <ActivityIndicator />}
-          {curator?.quest ? <>
-            <Text style={styles.cardTitle}>{curator.quest.riddle}</Text>
-            <Text style={styles.cardSubtext}>Moves to Past Quests in {timeUntil(curator.quest.expires_at, now)}.</Text>
-            <TouchableOpacity style={styles.captureButton} onPress={() => setTarget({ id: curator.quest!.id, kind: 'curator', prompt: curator.quest!.riddle })}>
-              <Text style={styles.captureLabel}>📍 Capture Moment & Drop Pin</Text>
-            </TouchableOpacity>
-          </> : curator ? <Text style={styles.cardSubtext}>{
-            curator.reason === 'not_yet' ? `Your next curator quest is available ${curator.next_available_at ? new Date(curator.next_available_at).toLocaleString() : 'next week'}.` :
-            curator.reason === 'city_not_ready' ? (city?.status === 'failed' ? 'Place discovery failed. Tap below to try again.' : 'Discovering places in your city…') :
-            curator.reason === 'no_eligible_places' ? 'No new places with enough clues are available yet.' :
-            'Finish setting up your city to receive curator quests.'
-          }</Text> : null}
-        </Card>
-      </View>
-    </FormPage>
-  );
+  return <FieldPage title="Today" icon={mainAssets.imgContainer7} action={<FieldButton label="Past quests" secondary onPress={() => router.push('/explore')} />}>
+    {target && <CompleteQuestModal key={target.id} target={target} onClose={() => setTarget(null)} onCompleted={() => { setTarget(null); revision.current++; inFlight.current = false; void fetchQuests(); }} />}
+    <View style={{ gap: 12 }}>
+      <View style={field.badge}><Text style={field.eyebrow}>{new Date(now).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'long', timeZone: profile?.timezone || undefined })}{city?.name ? ` · ${city.name}` : ''}</Text></View>
+      <Text style={field.title}>A little more of your everyday.</Text>
+      <Text style={field.body}>Two daily prompts to help you explore. Save a photo and a note when you finish.</Text>
+    </View>
+    <FieldNotice error={error || undefined} loading={!quests && !error} retry={() => void fetchQuests()} empty={quests?.length === 0 ? 'You’ve tried all the daily prompts. You can still finish a quest from Past quests.' : undefined} />
+    {quests?.map((quest, index) => index === 0 ? <View key={quest.id} style={styles.postcard}>
+      <Image source={mainAssets.questStreet} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />
+      <LinearGradient colors={['#201d1744', '#201d17e8']} style={StyleSheet.absoluteFill} />
+      <View style={styles.postcardTop}><Text style={styles.lightLabel}>DAILY QUEST 01</Text><Text style={styles.lightLabel}>{quest.status === 'completed' ? 'Completed' : timeRemaining(quest.expires_at, now)}</Text></View>
+      <View style={{ gap: 20 }}><Text style={styles.postcardTitle}>{quest.prompt}</Text><FieldButton label={quest.status === 'completed' ? 'Memory saved' : 'Save a memory'} disabled={quest.status === 'completed'} onPress={() => setTarget({ id: quest.id, kind: 'daily', prompt: quest.prompt })} /></View>
+    </View> : <LinearGradient key={quest.id} colors={['#eaf4fb', '#f2effb', '#fdeded']} style={styles.softCard}>
+      <Text style={field.eyebrow}>Daily quest {String(index + 1).padStart(2, '0')}</Text>
+      <View style={styles.softRow}><Text style={[field.heading, { flex: 1, minWidth: 150 }]}>{quest.prompt}</Text><Image source={mainAssets.questGarden} contentFit="cover" style={styles.insetPhoto} accessible={false} /></View>
+      <View style={styles.actions}><FieldButton label={quest.status === 'completed' ? 'Memory saved' : 'Save a memory'} disabled={quest.status === 'completed'} onPress={() => setTarget({ id: quest.id, kind: 'daily', prompt: quest.prompt })} /><Text style={field.caption}>{quest.status === 'completed' ? 'Completed' : timeRemaining(quest.expires_at, now)}</Text></View>
+    </LinearGradient>)}
+    <View style={{ gap: 8, paddingTop: 10 }}><Text style={field.eyebrow}>Curator quest</Text><Text style={field.body}>A place to find from a few clues. A new quest is available seven days after your last one was issued.</Text></View>
+    <LinearGradient colors={['#513b79', '#392c57', '#272139']} style={styles.curator}>
+      <View style={styles.actions}><Text style={styles.lightLabel}>FIND THE PLACE</Text>{curator?.quest && <Text style={styles.lightLabel}>{timeRemaining(curator.quest.expires_at, now)}</Text>}</View>
+      {curatorError ? <View style={{ gap: 16 }}><Text accessibilityRole="alert" style={styles.lightBody}>{curatorError}</Text><FieldButton label="Try again" onPress={() => void fetchQuests()} /></View> : !curator ? <ActivityIndicator color="#fff" /> : curator.quest ? <>
+        <Text style={styles.riddle}>{curator.quest.riddle}</Text>
+        <Text style={styles.lightBody}>Visit the place, then save a photo and your location to complete the quest.</Text>
+        <FieldButton label={curator.quest.status === 'completed' ? 'Memory saved' : 'I found it'} disabled={curator.quest.status === 'completed'} onPress={() => setTarget({ id: curator.quest!.id, kind: 'curator', prompt: curator.quest!.riddle })} />
+      </> : <Text style={styles.lightBody}>{curator.reason === 'not_yet' ? `Next quest: ${curator.next_available_at ? new Date(curator.next_available_at).toLocaleDateString(undefined, { month: 'long', day: 'numeric' }) : 'soon'}.` : curator.reason === 'city_not_ready' ? city?.status === 'failed' ? 'Place discovery needs another try.' : 'Finding places in your city. Check back shortly.' : curator.reason === 'no_eligible_places' ? 'No new places are available right now.' : 'Finish setting up your city to receive a quest.'}</Text>}
+      {city?.status === 'failed' && <FieldButton label="Retry place discovery" busy={retrying} onPress={() => void retryDiscovery()} />}
+    </LinearGradient>
+    <Text style={[field.caption, { textAlign: 'center' }]}>Finished quests become memories. Unfinished ones stay in Past quests.</Text>
+  </FieldPage>;
 }
-
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    gap: spacing.md,
-  },
-  headerCopy: { flex: 1, minWidth: 0 },
-  greeting: { fontFamily: fonts.outfitExtraBold, fontSize: 28, color: colors.ink },
-  brandRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm, marginTop: spacing.xs },
-  brand: { fontFamily: fonts.outfitExtraBold, fontSize: 13, color: colors.ink },
-  dot: { fontFamily: fonts.outfitBold, fontSize: 13, color: colors.inkMuted },
-  locationBadge: {
-    flexShrink: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radii.xl,
-    backgroundColor: colors.overlayLight,
-  },
-  locationText: { flexShrink: 1, fontFamily: fonts.outfitBold, fontSize: 13, color: colors.ink },
-  avatarRing: {
-    flexShrink: 0,
-    borderWidth: borders.standard,
-    borderColor: colors.ink,
-    borderRadius: radii.pill,
-    padding: 3,
-  },
-  avatar: { width: 44, height: 44, borderRadius: radii.pill, backgroundColor: colors.overlayLight },
-  philosophy: { gap: spacing.xs },
-  philosophyLabel: { fontFamily: fonts.outfitSemiBold, fontSize: 15, color: colors.inkMuted, textTransform: 'uppercase' },
-  philosophyQuote: { fontFamily: fonts.loraItalic, fontSize: 18, lineHeight: 25, color: colors.ink },
-  timer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: spacing.md,
-    padding: spacing.lg,
-    borderRadius: radii.lg,
-    backgroundColor: colors.overlayLight,
-  },
-  timerIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: radii.md,
-    borderWidth: borders.thin,
-    borderColor: colors.ink,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  timerText: { flexGrow: 1, flexBasis: 100, gap: 2 },
-  timerLabel: { fontFamily: fonts.outfitBold, fontSize: 12, color: colors.inkMuted, textTransform: 'uppercase' },
-  timerValue: { fontFamily: fonts.outfitExtraBold, fontSize: 16, color: colors.ink },
-  resetChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radii.md,
-    borderWidth: borders.thin,
-    borderColor: colors.ink,
-    backgroundColor: colors.white,
-  },
-  resetLabel: { fontFamily: fonts.outfitExtraBold, fontSize: 12, color: colors.ink },
-  prompts: { gap: spacing.xl },
-  sectionTitle: { fontFamily: fonts.outfitExtraBold, fontSize: 18, color: colors.ink },
-  loader: { marginVertical: spacing.xxl },
-  errorText: { fontFamily: fonts.outfitRegular, fontSize: 14, color: '#c0392b' },
-  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.lg },
-  badge: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radii.sm,
-    borderWidth: borders.thin,
-    borderColor: colors.ink,
-    backgroundColor: colors.white,
-  },
-  badgeDark: { backgroundColor: colors.ink, borderColor: colors.ink },
-  badgeLabel: { fontFamily: fonts.outfitExtraBold, fontSize: 11, color: colors.ink, textTransform: 'uppercase' },
-  badgeLabelLight: { color: colors.white },
-  cardBody: { gap: spacing.sm, marginBottom: spacing.lg },
-  cardTitle: { fontFamily: fonts.outfitExtraBold, fontSize: 22, lineHeight: 26, color: colors.ink },
-  cardSubtext: { fontFamily: fonts.loraItalic, fontSize: 14, color: colors.inkMuted },
-  captureButton: {
-    alignSelf: 'flex-start',
-    maxWidth: '100%',
-    paddingHorizontal: 18,
-    paddingVertical: spacing.md,
-    borderRadius: radii.lg,
-    borderWidth: borders.standard,
-    borderColor: colors.ink,
-    backgroundColor: colors.white,
-  },
-  captureLabel: { fontFamily: fonts.outfitExtraBold, fontSize: 14, color: colors.ink },
-  lockIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: radii.md,
-    borderWidth: borders.thin,
-    borderColor: colors.ink,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  unlockButton: {
-    paddingVertical: spacing.md,
-    borderRadius: radii.lg,
-    backgroundColor: colors.ink,
-    alignItems: 'center',
-  },
-  unlockLabel: { fontFamily: fonts.outfitExtraBold, fontSize: 14, color: colors.white },
+  postcard: { minHeight: 360, padding: 24, borderRadius: 20, overflow: 'hidden', justifyContent: 'space-between', gap: 64, backgroundColor: '#635a44' },
+  postcardTop: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8 },
+  postcardTitle: { fontFamily: entry.fonts.serif, fontSize: 34, lineHeight: 41, color: '#fff' },
+  lightLabel: { fontFamily: entry.fonts.semibold, fontSize: 10, lineHeight: 17, letterSpacing: .8, color: '#fff2d7' },
+  lightBody: { fontFamily: entry.fonts.sans, fontSize: 13, lineHeight: 22, color: '#ece5f6' },
+  softCard: { borderRadius: 20, padding: 22, gap: 22 },
+  softRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 20 },
+  insetPhoto: { width: 110, height: 150, borderRadius: 14, borderWidth: 3, borderColor: '#fff' },
+  actions: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 },
+  curator: { padding: 24, borderRadius: 20, gap: 24 },
+  riddle: { fontFamily: entry.fonts.italic, fontSize: 27, lineHeight: 37, color: '#fff8ed' },
 });
