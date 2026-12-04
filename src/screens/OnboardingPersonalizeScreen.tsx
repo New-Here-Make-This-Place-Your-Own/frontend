@@ -71,15 +71,15 @@ export function OnboardingPersonalizeScreen() {
     <View style={styles.completionMap}>
       {place.latitude > -20.35 && place.latitude < -20.05 && place.longitude > 57.35 && place.longitude < 57.65
         ? <Image source={entryAssets.completion.imgBaseMapUnderlayGoogleStaticMapTarget} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />
-        : <LinearGradient colors={['#c6dff3', '#e8e5f5', '#fcf9f3']} style={StyleSheet.absoluteFill}><View style={styles.mapCenter}><View style={styles.mapHalo}><View style={styles.mapPin} /></View><Text style={styles.mapName}>{result.city_name}</Text></View></LinearGradient>}
+        : <LinearGradient colors={['#E6F2FF', '#EFEBFF', '#FAFAFD']} style={StyleSheet.absoluteFill}><View style={styles.mapCenter}><View style={styles.mapHalo}><View style={styles.mapPin} /></View><Text style={styles.mapName}>{result.city_name}</Text></View></LinearGradient>}
       <LinearGradient colors={['rgba(252,249,243,0.1)', 'rgba(252,249,243,0.45)', entry.colors.paper]} locations={[0, 0.7, 1]} style={StyleSheet.absoluteFill} />
     </View>
     <View style={styles.completionBody}>
       <View style={styles.inline}><EntryIcon source={entryAssets.completion.imgContainer} size={20} /><Text style={ui.eyebrow}>You’re all set</Text></View>
       <EntryHeading title="Your map is waiting." subtitle="Every place you discover makes it a little more yours." />
-      <LinearGradient colors={['#fffcf6', '#fff3eb']} style={styles.readyCard}>
+      <LinearGradient colors={['#FFFFFF', '#EFEBFF']} style={styles.readyCard}>
         <View style={styles.readyBadge}><EntryIcon source={entryAssets.completion.imgContainer2} size={24} /></View>
-        <View style={{ flex: 1, gap: 4 }}><Text style={[ui.label, { color: '#855300' }]}>{result.city_name}</Text><Text style={ui.body}>{result.city_status === 'ready' ? 'Your city is ready to explore.' : result.city_status === 'failed' ? 'Your location is saved. You can retry city discovery from your home screen.' : 'Your city is taking shape. Your first discoveries are on their way.'}</Text></View>
+        <View style={{ flex: 1, gap: 4 }}><Text style={[ui.label, { color: '#4B2FD9' }]}>{result.city_name}</Text><Text style={ui.body}>{result.city_status === 'ready' ? 'Your city is ready to explore.' : result.city_status === 'failed' ? 'Your location is saved. You can retry city discovery from your home screen.' : 'Your city is taking shape. Your first discoveries are on their way.'}</Text></View>
       </LinearGradient>
       <PrimaryButton variant="entryGradient" label="See what’s out there" loading={busy} onPress={finish} icon={<EntryIcon source={entryAssets.completion.imgContainer1} size={18} />} />
     </View>
@@ -93,7 +93,7 @@ export function OnboardingPersonalizeScreen() {
       <View style={[ui.card, { marginTop: 4 }]}>
         <Text style={ui.eyebrow}>{place ? 'Your city' : 'Your next chapter'}</Text>
         <Text style={styles.placeName}>{place ? locationName + (place.country ? ',\n' + place.country : '') : 'Every city starts\nwith a little curiosity.'}</Text>
-        <LinearGradient colors={['#dfe8f8', '#eee5f4']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.locationMap}>
+        <LinearGradient colors={['#E6F2FF', '#EFEBFF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.locationMap}>
           <View style={[styles.mapHalo, !place && { opacity: 0.3 }]}><View style={styles.mapPin}><View style={styles.pinCenter} /></View></View>
         </LinearGradient>
         <View style={styles.inline}><EntryIcon source={entryAssets.location.imgContainer3} size={18} /><Text style={[ui.subtitle, { flex: 1, fontSize: 18 }]}>{place ? 'This is your map to uncover.' : 'Find the place you’ll make your own.'}</Text></View>
@@ -141,25 +141,25 @@ const styles = StyleSheet.create({
   inline: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   placeName: { fontFamily: entry.fonts.serif, fontSize: 26, lineHeight: 34, color: entry.colors.ink },
   locationMap: { height: 224, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginVertical: 8 },
-  mapHalo: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#fac9c4', alignItems: 'center', justifyContent: 'center', shadowColor: entry.colors.coral, shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: 0 } },
+  mapHalo: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#D3C8FF', alignItems: 'center', justifyContent: 'center', shadowColor: entry.colors.coral, shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: 0 } },
   mapPin: { width: 20, height: 20, borderWidth: 2, borderColor: '#fff', borderRadius: 10, backgroundColor: entry.colors.coral, alignItems: 'center', justifyContent: 'center' },
   pinCenter: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#fff' },
   detailsFields: { marginTop: 20, gap: 38 },
   detailLabel: { ...ui.eyebrow, color: entry.colors.subtle },
-  nameField: { gap: 6, borderBottomWidth: 1, borderBottomColor: '#e5e2dc' },
+  nameField: { gap: 6, borderBottomWidth: 1, borderBottomColor: '#ECEAF3' },
   nameInput: { flex: 1, minWidth: 0, fontFamily: entry.fonts.sans, fontSize: 22, color: entry.colors.ink, paddingVertical: 8 },
   dateRow: { flexDirection: 'row', gap: 12 },
-  dateField: { flex: 1, minWidth: 0, borderWidth: 1.5, borderColor: '#F0E4D6', backgroundColor: '#fff', borderRadius: 16, padding: 12, gap: 6 },
+  dateField: { flex: 1, minWidth: 0, borderWidth: 1.5, borderColor: '#ECEAF3', backgroundColor: '#fff', borderRadius: 16, padding: 12, gap: 6 },
   dateInput: { fontFamily: entry.fonts.serif, fontSize: 22, color: entry.colors.ink, padding: 0 },
   lenses: { ...ui.card, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  lensIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#fff0d4', alignItems: 'center', justifyContent: 'center' },
+  lensIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#EFEBFF', alignItems: 'center', justifyContent: 'center' },
   lensTitle: { fontFamily: entry.fonts.serif, fontSize: 22, color: entry.colors.ink },
   lensSubtitle: { fontFamily: entry.fonts.sans, fontSize: 13, color: entry.colors.subtle },
-  counter: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: '#FFF1CC' },
-  counterText: { fontFamily: entry.fonts.bold, fontSize: 12, color: '#7A5300' },
+  counter: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, backgroundColor: '#EFEBFF' },
+  counterText: { fontFamily: entry.fonts.bold, fontSize: 12, color: '#4B2FD9' },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   tile: { width: '46%', flexGrow: 1, padding: 16, minHeight: 176, borderWidth: 2, borderColor: 'transparent', borderRadius: 24, backgroundColor: '#fff', gap: 8 },
-  selectedTile: { backgroundColor: '#fff4ed', borderColor: entry.colors.coral, shadowColor: entry.colors.coral, shadowOpacity: 0.15, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } },
+  selectedTile: { backgroundColor: '#F4F1FF', borderColor: entry.colors.coral, shadowColor: entry.colors.coral, shadowOpacity: 0.15, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } },
   tileIcon: { width: 40, height: 40, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
   check: { position: 'absolute', top: 12, right: 12, width: 24, height: 24, borderRadius: 12, backgroundColor: entry.colors.ink, alignItems: 'center', justifyContent: 'center' },
   tileTitle: { fontFamily: entry.fonts.serif, fontSize: 19, lineHeight: 23, color: entry.colors.ink },
@@ -169,6 +169,6 @@ const styles = StyleSheet.create({
   mapCenter: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
   mapName: { fontFamily: entry.fonts.serif, fontSize: 26, color: entry.colors.muted },
   completionBody: { padding: 20, gap: 24 },
-  readyCard: { borderWidth: 1, borderColor: '#fed7aa', borderRadius: 12, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 8 },
-  readyBadge: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#ffd4b6', alignItems: 'center', justifyContent: 'center' },
+  readyCard: { borderWidth: 1, borderColor: '#D3C8FF', borderRadius: 12, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 8 },
+  readyBadge: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#D3C8FF', alignItems: 'center', justifyContent: 'center' },
 });

@@ -6,7 +6,7 @@ import { palette } from '@/theme/pop';
 
 export function FormPage({ children, variant = 'default', contentStyle, flush = false }: PropsWithChildren<{ variant?: 'default' | 'entry'; contentStyle?: StyleProp<ViewStyle>; flush?: boolean }>) {
   return <SafeAreaView style={styles.screen}>
-    {variant === 'entry' && <LinearGradient pointerEvents="none" colors={['#FFE3D6', '#FFF1DD', palette.paper]} locations={[0, 0.4, 1]} style={StyleSheet.absoluteFill} />}
+    {variant === 'entry' && <LinearGradient pointerEvents="none" colors={['#EFEBFF', '#F6F4FF', palette.paper]} locations={[0, 0.4, 1]} style={StyleSheet.absoluteFill} />}
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, flush && styles.flush, contentStyle]}>
         {children}

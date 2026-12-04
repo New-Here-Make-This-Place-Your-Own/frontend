@@ -1,73 +1,105 @@
 /**
- * Island Pop: the New Here design system.
+ * Soft Glow: the New Here design system.
  *
- * One source of truth for colour, type, shape and motion. Coral stays the
- * brand colour; lagoon, sunshine, hibiscus, leaf and ultraviolet give each
- * quest category its own hue. Every text/background pair used for text
- * meets WCAG AA (ratios noted beside each colour).
+ * Light and airy: a cloud-white base, near-black ink for primary actions,
+ * electric violet as the brand accent, and a soft pastel tile for every
+ * quest category. Personality comes from the pulsing atlas, tilted cards
+ * and highlighted words, not from heavy colour. Every text/background pair
+ * used for text meets WCAG AA (ratios noted beside each colour).
+ *
+ * The legacy key names (coral, hibiscus, …) are kept so older screens keep
+ * compiling; they now point at Soft Glow values.
  */
 export const palette = {
-  coral: '#FA6B50', // brand: logo, display accents, map paint (decorative only)
-  coral600: '#D9411F', // buttons and links, 4.4:1 with white at 14px bold+
-  coral700: '#AC331E', // small coral text on paper, 6.5:1
-  lagoon: '#007C7C', // 5.0:1 with white
-  sunshine: '#FFC845', // 11:1 with ink
-  hibiscus: '#D42F6C', // 4.8:1 with white
-  leaf: '#23804A', // 4.9:1 with white
-  ultraviolet: '#5B4BDB', // 6.0:1 with white
-  night: '#2D2A6E', // 12.6:1 with white
-  paper: '#FFF8EF',
+  violet: '#6A4DFF', // brand accent, 4.9:1 with white
+  violet600: '#5B3FE0', // links and violet buttons, 6.1:1 with white
+  violet700: '#4B2FD9', // small violet text on white, 7.3:1
+  violetSoft: '#EFEBFF',
+  peach: '#FF9A6B', // decorative glow only
+  mint: '#5FD9A5', // decorative glow only
+  sky: '#7CC4FF', // decorative glow only
+  lemon: '#FFE38A',
+  mist: '#F2F1F7',
+
+  coral: '#6A4DFF', // legacy alias: brand
+  coral600: '#5B3FE0', // legacy alias: buttons and links
+  coral700: '#4B2FD9', // legacy alias: small accent text
+  lagoon: '#157A47', // 5.4:1 with white
+  sunshine: '#FFD45C', // 13:1 with ink
+  hibiscus: '#FF7A45', // decorative
+  leaf: '#157A47', // 5.4:1 with white
+  ultraviolet: '#6A4DFF',
+  night: '#0F0E17',
+
+  paper: '#FAFAFD',
   card: '#FFFFFF',
-  ink: '#1C1C18', // 16:1 on paper
-  inkSoft: '#4A463F', // secondary text, 8.9:1 on paper
-  inkMuted: '#6E685E', // captions, 5.2:1 on paper
-  line: '#F0E4D6',
+  ink: '#0F0E17', // 18:1 on paper
+  inkSoft: '#3F3B52', // secondary text, 10:1 on paper
+  inkMuted: '#6B6880', // captions, 5.3:1 on paper
+  line: '#ECEAF3',
   white: '#FFFFFF',
 } as const;
 
 export type CategoryKey = 'architecture' | 'food' | 'nature' | 'art' | 'culture' | 'history' | 'sensory' | 'default';
 
-/** Each quest category owns a hue, a pale tint for cards and a sticker. */
-export const categories: Record<CategoryKey, { label: string; hue: string; tint: string; ink: string; sticker: string }> = {
-  architecture: { label: 'Architecture', hue: palette.sunshine, tint: '#FFF1CC', ink: '#7A5300', sticker: '🏛️' },
-  food: { label: 'Food & markets', hue: palette.hibiscus, tint: '#FCE1EB', ink: '#9E1F4F', sticker: '🧺' },
-  nature: { label: 'Nature', hue: palette.lagoon, tint: '#D6F0EE', ink: '#00615F', sticker: '🌿' },
-  art: { label: 'Art', hue: palette.ultraviolet, tint: '#E6E2FB', ink: '#4334B8', sticker: '🎨' },
-  culture: { label: 'Local culture', hue: palette.coral600, tint: '#FFE3DA', ink: '#9A2E15', sticker: '🎶' },
-  history: { label: 'History', hue: palette.night, tint: '#E2E1F2', ink: palette.night, sticker: '🗝️' },
-  sensory: { label: 'Photography', hue: palette.leaf, tint: '#DCF1E3', ink: '#1B6B3C', sticker: '📷' },
-  default: { label: 'Wander', hue: palette.coral, tint: '#FFE6DD', ink: '#9A2E15', sticker: '🧭' },
+type Category = { label: string; hue: string; tint: string; tile: readonly [string, string]; ink: string };
+
+/** Each quest category owns a pastel tile, a deeper ink for text on it, and a hue for pins and glows. */
+export const categories: Record<CategoryKey, Category> = {
+  architecture: { label: 'Architecture', hue: '#6A4DFF', tint: '#EFEBFF', tile: ['#EFEBFF', '#D3C8FF'], ink: '#4B2FD9' },
+  food: { label: 'Food & markets', hue: '#FF7A45', tint: '#FFEDE4', tile: ['#FFEDE4', '#FFC9B2'], ink: '#A8360A' },
+  nature: { label: 'Nature', hue: '#2FBF7A', tint: '#E3F9EE', tile: ['#E3F9EE', '#BDEFD5'], ink: '#146C40' },
+  art: { label: 'Art', hue: '#FF5FA2', tint: '#FFE8F2', tile: ['#FFE8F2', '#FFC2DC'], ink: '#A3155A' },
+  culture: { label: 'Local culture', hue: '#F5B400', tint: '#FFF6C8', tile: ['#FFF6C8', '#FFE38A'], ink: '#6E5200' },
+  history: { label: 'History', hue: '#B08A4A', tint: '#F4EFE6', tile: ['#F4EFE6', '#E5D8C0'], ink: '#634816' },
+  sensory: { label: 'Photography', hue: '#3B8CFF', tint: '#E6F2FF', tile: ['#E6F2FF', '#C4E0FF'], ink: '#1A57B5' },
+  default: { label: 'Wander', hue: '#6A4DFF', tint: '#EFEBFF', tile: ['#EFEBFF', '#DDF5EA'], ink: '#4B2FD9' },
 };
 
+export function categoryKey(value?: string | null): CategoryKey {
+  return value && value in categories ? (value as CategoryKey) : 'default';
+}
 export function categoryOf(value?: string | null) {
-  return categories[(value as CategoryKey) in categories ? (value as CategoryKey) : 'default'];
+  return categories[categoryKey(value)];
 }
 
 export const fonts = {
-  display: 'BricolageGrotesque_700Bold',
-  displayHeavy: 'BricolageGrotesque_800ExtraBold',
-  displayMedium: 'BricolageGrotesque_500Medium',
-  voice: 'InstrumentSerif_400Regular', // riddles and pull quotes, upright
+  display: 'PlusJakartaSans_800ExtraBold',
+  displayHeavy: 'PlusJakartaSans_800ExtraBold',
+  displayMedium: 'PlusJakartaSans_500Medium',
+  voice: 'PlusJakartaSans_600SemiBold', // riddles, upright
   sans: 'PlusJakartaSans_400Regular',
+  medium: 'PlusJakartaSans_500Medium',
   semibold: 'PlusJakartaSans_600SemiBold',
   bold: 'PlusJakartaSans_700Bold',
+  heavy: 'PlusJakartaSans_800ExtraBold',
 } as const;
 
 export const type = {
-  hero: { fontFamily: fonts.displayHeavy, fontSize: 40, lineHeight: 42, letterSpacing: -1.2, color: palette.ink },
-  title: { fontFamily: fonts.display, fontSize: 32, lineHeight: 36, letterSpacing: -0.8, color: palette.ink },
-  heading: { fontFamily: fonts.display, fontSize: 24, lineHeight: 28, letterSpacing: -0.4, color: palette.ink },
-  riddle: { fontFamily: fonts.voice, fontSize: 30, lineHeight: 36, color: palette.white },
-  body: { fontFamily: fonts.sans, fontSize: 16, lineHeight: 24, color: palette.inkSoft },
-  small: { fontFamily: fonts.sans, fontSize: 14, lineHeight: 21, color: palette.inkMuted },
-  label: { fontFamily: fonts.bold, fontSize: 12, lineHeight: 16, letterSpacing: 0.6, color: palette.inkSoft },
+  hero: { fontFamily: fonts.heavy, fontSize: 36, lineHeight: 42, letterSpacing: -1.1, color: palette.ink },
+  title: { fontFamily: fonts.heavy, fontSize: 30, lineHeight: 36, letterSpacing: -0.9, color: palette.ink },
+  heading: { fontFamily: fonts.heavy, fontSize: 20, lineHeight: 26, letterSpacing: -0.3, color: palette.ink },
+  riddle: { fontFamily: fonts.bold, fontSize: 19, lineHeight: 26, letterSpacing: -0.2, color: palette.ink },
+  body: { fontFamily: fonts.sans, fontSize: 15, lineHeight: 23, color: palette.inkSoft },
+  small: { fontFamily: fonts.sans, fontSize: 13, lineHeight: 19, color: palette.inkMuted },
+  label: { fontFamily: fonts.bold, fontSize: 12, lineHeight: 16, letterSpacing: 0.1, color: palette.inkSoft },
   button: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 20, color: palette.white },
 } as const;
 
-export const radii = { sm: 12, md: 18, lg: 24, sheet: 32, pill: 999 } as const;
+/** The two-tone headline: a soft grey lead-in followed by a heavy ink finish. */
+export const lead = { fontFamily: fonts.medium, color: palette.inkMuted } as const;
 
-export function glow(hue: string, strength = 0.22) {
-  return { shadowColor: hue, shadowOffset: { width: 0, height: 10 }, shadowOpacity: strength, shadowRadius: 18, elevation: 6 } as const;
+export const radii = { sm: 14, md: 20, lg: 28, sheet: 32, pill: 999 } as const;
+
+/** A soft, neutral lift. The hue tints the shadow on iOS. */
+export function glow(hue: string = palette.ink, strength = 0.08) {
+  return { shadowColor: hue, shadowOffset: { width: 0, height: 10 }, shadowOpacity: strength, shadowRadius: 22, elevation: 4 } as const;
 }
 
-export const motion = { press: { damping: 14, stiffness: 260 }, sheetMs: 350, celebrateMs: 1200 } as const;
+export const motion = {
+  press: { damping: 14, stiffness: 260 },
+  flip: { damping: 13, stiffness: 120, mass: 0.9 },
+  enter: { duration: 600, stagger: 120, rise: 18 },
+  sheetMs: 350,
+  celebrateMs: 1200,
+} as const;

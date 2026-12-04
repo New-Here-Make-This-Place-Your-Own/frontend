@@ -14,10 +14,10 @@ describe('premium map themes', () => {
   it('offers free and premium themes and falls back to the default', () => {
     expect(mapThemes.some(t => !t.premium)).toBe(true);
     expect(mapThemes.some(t => t.premium)).toBe(true);
-    expect(findMapTheme('missing').id).toBe('paper');
+    expect(findMapTheme('missing').id).toBe('mist');
   });
 
   it('builds CARTO tile URLs', () => {
-    expect(tileUrl(findMapTheme('night-market'), 14, 10, 11)).toMatch(/^https:\/\/[a-d]\.basemaps\.cartocdn\.com\/dark_all\/14\/10\/11@2x\.png$/);
+    expect(tileUrl(findMapTheme('night'), 14, 10, 11)).toMatch(/^https:\/\/[a-d]\.basemaps\.cartocdn\.com\/dark_all\/14\/10\/11@2x\.png$/);
   });
 });

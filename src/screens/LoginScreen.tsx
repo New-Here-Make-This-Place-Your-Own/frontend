@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   resend: { fontFamily: entry.fonts.sans, fontSize: 11, color: entry.colors.subtle, lineHeight: 20 },
   divider: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 40, marginBottom: 28 },
   dividerText: { fontFamily: entry.fonts.sans, fontSize: 14, color: entry.colors.subtle },
-  line: { flex: 1, height: 1, backgroundColor: '#e5e2dc' },
+  line: { flex: 1, height: 1, backgroundColor: '#ECEAF3' },
   socials: { gap: 12 },
   social: { flexDirection: 'row', gap: 12, justifyContent: 'center', alignItems: 'center', minHeight: 48, backgroundColor: '#fff', borderColor: entry.colors.line, borderWidth: 1, borderRadius: 999 },
   socialText: { fontFamily: entry.fonts.semibold, fontSize: 15, color: entry.colors.ink },

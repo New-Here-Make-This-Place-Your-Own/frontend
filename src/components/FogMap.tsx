@@ -16,9 +16,9 @@ const MIN_ZOOM = 12, MAX_ZOOM = 17;
  * A custom tile map with a fog layer. Places you saved a memory clear the
  * fog in a soft circle and are painted in their category colour.
  */
-export function FogMap({ centre, points, theme, height = 420, selected, onSelect, children }: {
+export function FogMap({ centre, points, theme, height = 420, selected, onSelect, children, fullBleed = false, controlsTop = 12, creditBottom = 6 }: {
   centre: LatLng; points: FogPoint[]; theme: MapTheme; height?: number; selected?: string | null;
-  onSelect?: (id: string) => void; children?: ReactNode;
+  onSelect?: (id: string) => void; children?: ReactNode; fullBleed?: boolean; controlsTop?: number; creditBottom?: number;
 }) {
   const [width, setWidth] = useState(0);
   const [zoom, setZoom] = useState(14);
@@ -47,7 +47,7 @@ export function FogMap({ centre, points, theme, height = 420, selected, onSelect
     tap(); setOffset(o => ({ x: o.x * 2 ** (z - zoom), y: o.y * 2 ** (z - zoom) })); setZoom(z);
   };
 
-  return <View style={[styles.frame, { height }]} onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)} {...pan.panHandlers}>
+  return <View style={[styles.frame, fullBleed && { borderRadius: 0 }, { height }]} onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)} {...pan.panHandlers}>
     {width > 0 && <>
       {visibleTiles(view, width, height, zoom).map(t => <Image key={`${t.z}/${t.x}/${t.y}/${t.left}`} source={{ uri: tileUrl(theme, t.z, t.x, t.y) }} style={{ position: 'absolute', left: t.left, top: t.top, width: 256, height: 256 }} transition={150} accessible={false} />)}
       <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
@@ -73,18 +73,27 @@ export function FogMap({ centre, points, theme, height = 420, selected, onSelect
         </G>
         {points.map(p => {
           const s = toScreen(p); const active = p.id === selected; const ghost = p.kind === 'ghost';
-          return <Circle key={`pin-${p.id}`} cx={s.x} cy={s.y} r={active ? 11 : ghost ? 6 : 8} fill={ghost ? theme.ghost : theme.pin}
-            stroke={palette.white} strokeWidth={active ? 4 : 2.5} onPress={() => { tap(); onSelect?.(p.id); }} />;
+          const hue = ghost ? theme.ghost : theme.paint === 'category' ? categoryOf(p.category).hue : theme.pin;
+          return <G key={`pin-${p.id}`}>
+            {active && <Circle cx={s.x} cy={s.y} r={22} fill={hue} fillOpacity={0.22} />}
+            <Circle cx={s.x} cy={s.y} r={active ? 14 : ghost ? 9 : 11} fill={palette.white} stroke={active ? palette.ink : hue} strokeWidth={active ? 3.5 : 3} />
+            <Circle cx={s.x} cy={s.y} r={ghost ? 3 : 4.5} fill={hue} />
+          </G>;
         })}
       </Svg>
+      {onSelect && points.map(p => {
+        const s = toScreen(p);
+        return <Pressable key={`hit-${p.id}`} accessibilityRole="button" accessibilityLabel={p.kind === 'ghost' ? 'Ghost Note' : `${categoryOf(p.category).label} find`}
+          onPress={() => { tap(); onSelect(p.id); }} style={[styles.hit, { left: s.x - 22, top: s.y - 22 }]} />;
+      })}
     </>}
     {children}
-    <View style={styles.controls}>
+    <View style={[styles.controls, { top: controlsTop }]}>
       <MapButton label="Zoom in" onPress={() => setZoomKeepingCentre(zoom + 1)}><Plus size={18} color={palette.ink} /></MapButton>
       <MapButton label="Zoom out" onPress={() => setZoomKeepingCentre(zoom - 1)}><Minus size={18} color={palette.ink} /></MapButton>
       <MapButton label="Back to centre" onPress={() => { tap(); setOffset({ x: 0, y: 0 }); }}><LocateFixed size={18} color={palette.ink} /></MapButton>
     </View>
-    <Text style={styles.credit}>© OpenStreetMap contributors © CARTO</Text>
+    <Text style={[styles.credit, { bottom: creditBottom }]}>© OpenStreetMap contributors © CARTO</Text>
   </View>;
 }
 
@@ -100,8 +109,9 @@ function MapButton({ label, onPress, children }: { label: string; onPress: () =>
 }
 
 const styles = StyleSheet.create({
-  frame: { width: '100%', overflow: 'hidden', borderRadius: radii.lg, backgroundColor: '#EFE6D8' },
-  controls: { position: 'absolute', right: 12, top: 12, gap: 8 },
-  mapButton: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(255,255,255,0.94)', alignItems: 'center', justifyContent: 'center' },
-  credit: { position: 'absolute', right: 8, bottom: 6, fontSize: 9, color: '#3d3a35', backgroundColor: 'rgba(255,255,255,0.7)', paddingHorizontal: 4, borderRadius: 4 },
+  frame: { width: '100%', overflow: 'hidden', borderRadius: radii.lg, backgroundColor: '#EEF0F7' },
+  hit: { position: 'absolute', width: 44, height: 44, borderRadius: 22 },
+  controls: { position: 'absolute', right: 16, top: 12, gap: 8 },
+  mapButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.96)', alignItems: 'center', justifyContent: 'center', shadowColor: palette.ink, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.1, shadowRadius: 14, elevation: 3 },
+  credit: { position: 'absolute', right: 8, bottom: 6, fontSize: 9, color: '#3F3B52', backgroundColor: 'rgba(255,255,255,0.7)', paddingHorizontal: 4, borderRadius: 4 },
 });
