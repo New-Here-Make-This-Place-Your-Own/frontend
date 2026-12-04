@@ -1,37 +1,53 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
-import { ArrowUpRight } from 'lucide-react-native';
-import { FormPage } from '@/components/FormPage';
-import { PrimaryButton } from '@/components/PrimaryButton';
-import { FloatingSticker } from '@/components/Stickers';
-import { palette, radii, type } from '@/theme/pop';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+import { Atlas } from '@/components/Atlas';
+import { ArrowButton, Float, GlowBlob, Rise, TwoTone } from '@/components/Glow';
+import { fonts, palette, radii, type } from '@/theme/pop';
+
+const CHIPS = [
+  { label: 'Hidden cafés', top: 8, left: '6%', delay: 0 },
+  { label: 'Painted doors', top: 46, right: '5%', delay: 600 },
+  { label: 'Street art', top: 196, left: '3%', delay: 300 },
+  { label: 'Market mornings', top: 232, right: '3%', delay: 900 },
+  { label: 'Sunset spots', top: 292, left: '16%', delay: 1200 },
+] as const;
 
 export function WelcomeScreen() {
-  return <FormPage flush>
-    <LinearGradient colors={[palette.coral, '#FF8F5E', palette.sunshine]} locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
-      <FloatingSticker category="food" size={64} tilt={-8} style={{ top: 64, right: 28 }} />
-      <FloatingSticker category="nature" size={52} delay={400} tilt={10} style={{ top: 168, right: 110 }} />
-      <FloatingSticker category="architecture" size={58} delay={800} tilt={-4} style={{ top: 250, right: 24 }} />
-      <FloatingSticker category="art" size={46} delay={1200} tilt={6} style={{ top: 120, left: 36 }} />
-      <View style={styles.copy}>
-        <Text style={styles.wordmark}>new here</Text>
-        <Text accessibilityRole="header" style={styles.title}>Your city isn’t finished yet.</Text>
-        <Text style={styles.description}>Two small quests a day and one riddle a week. Go outside, find something new, and watch your map fill with colour.</Text>
-      </View>
-    </LinearGradient>
-    <View style={styles.actions}>
-      <PrimaryButton variant="entry" label="Start exploring" onPress={() => router.push('/(auth)/signup')} icon={<ArrowUpRight size={18} color={palette.white} />} />
-      <Pressable accessibilityRole="link" onPress={() => router.push('/(auth)/login')} style={styles.signIn}><Text style={[type.body, { color: palette.ink, fontFamily: 'PlusJakartaSans_600SemiBold' }]}>I already have an account</Text></Pressable>
+  const { height } = useWindowDimensions();
+  const stage = Math.min(360, Math.max(280, height * 0.42));
+  return <SafeAreaView style={styles.screen}>
+    <StatusBar style="dark" />
+    <View style={[styles.stage, { height: stage }]}>
+      <GlowBlob color="#B9A8FF" size={260} style={{ left: '5%', top: 10 }} />
+      <GlowBlob color={palette.peach} size={220} delay={800} style={{ right: '2%', top: 90 }} />
+      <GlowBlob color={palette.mint} size={190} delay={1600} style={{ left: '28%', top: 150 }} />
+      <Atlas size={Math.min(250, stage * 0.78)} style={{ alignSelf: 'center', marginTop: stage * 0.08 }} />
+      {CHIPS.map(c => <Float key={c.label} delay={c.delay} style={[styles.chip, { top: c.top * stage / 340, left: 'left' in c ? c.left : undefined, right: 'right' in c ? c.right : undefined }]}>
+        <Text style={styles.chipText}>{c.label}</Text>
+      </Float>)}
     </View>
-  </FormPage>;
+    <View style={styles.copy}>
+      <Rise index={0}><Text style={styles.brand}>new here</Text></Rise>
+      <Rise index={1}><TwoTone lead="Your city is still" strong="unexplored." after="Let’s fix that." size={32} highlight /></Rise>
+      <Rise index={2}><Text style={type.body}>Two small quests a day, each one a reason to wander. Every find clears a little more of your map.</Text></Rise>
+      <Rise index={3} style={{ gap: 4, marginTop: 6 }}>
+        <ArrowButton label="Start exploring" onPress={() => router.push('/(auth)/signup')} />
+        <Pressable accessibilityRole="link" onPress={() => router.push('/(auth)/login')} style={styles.signIn}>
+          <Text style={[type.body, { color: palette.ink, fontFamily: fonts.semibold }]}>I already have an account</Text>
+        </Pressable>
+      </Rise>
+    </View>
+  </SafeAreaView>;
 }
+
 const styles = StyleSheet.create({
-  hero: { minHeight: 600, borderBottomLeftRadius: 40, borderBottomRightRadius: 40, overflow: 'hidden', justifyContent: 'flex-end', paddingBottom: 72 },
-  copy: { paddingHorizontal: 24, gap: 14 },
-  wordmark: { fontFamily: 'BricolageGrotesque_800ExtraBold', fontSize: 22, color: palette.white, marginBottom: 12 },
-  title: { ...type.hero, fontSize: 48, lineHeight: 48, color: palette.white, maxWidth: 320 },
-  description: { ...type.body, fontSize: 17, lineHeight: 26, color: palette.white, maxWidth: 320 },
-  actions: { marginHorizontal: 20, marginTop: -40, padding: 16, gap: 8, borderRadius: radii.lg, backgroundColor: palette.white, shadowColor: '#8A3A1E', shadowOffset: { width: 0, height: 14 }, shadowOpacity: 0.16, shadowRadius: 24, elevation: 6, marginBottom: 40 },
+  screen: { flex: 1, backgroundColor: palette.paper, justifyContent: 'space-between' },
+  stage: { width: '100%', maxWidth: 480, alignSelf: 'center', marginTop: 12 },
+  chip: { position: 'absolute', paddingHorizontal: 14, paddingVertical: 8, borderRadius: radii.pill, backgroundColor: 'rgba(255,255,255,0.88)', shadowColor: palette.ink, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.08, shadowRadius: 14, elevation: 2 },
+  chipText: { fontFamily: fonts.semibold, fontSize: 13, color: palette.ink },
+  copy: { paddingHorizontal: 24, paddingBottom: 20, gap: 12, width: '100%', maxWidth: 520, alignSelf: 'center' },
+  brand: { fontFamily: fonts.bold, fontSize: 14, color: palette.violet600 },
   signIn: { alignItems: 'center', paddingVertical: 12 },
 });

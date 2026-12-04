@@ -2,6 +2,7 @@ import { ReactNode, useState } from 'react';
 import { Image, ImageSource } from 'expo-image';
 import { Pressable, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
 import { entry } from '@/theme/entry';
+import { palette } from '@/theme/pop';
 import { entryAssets } from '@/theme/entry-assets';
 
 export function EntryIcon({ source, size = 18, width = size, height = size }: { source: ImageSource; size?: number; width?: number; height?: number }) {
@@ -47,14 +48,14 @@ export function EntryField({ label, icon, password = false, inset = false, ...pr
 }
 
 export const ui = StyleSheet.create({
-  title: { fontFamily: entry.fonts.serif, fontSize: 34, lineHeight: 38, letterSpacing: -0.9, color: entry.colors.ink },
+  title: { fontFamily: entry.fonts.serif, fontSize: 30, lineHeight: 36, letterSpacing: -0.9, color: entry.colors.ink },
   subtitle: { fontFamily: entry.fonts.sans, fontSize: 17, lineHeight: 26, color: entry.colors.muted },
   body: { fontFamily: entry.fonts.sans, fontSize: 16, lineHeight: 24, color: entry.colors.muted },
   eyebrow: { fontFamily: entry.fonts.bold, fontSize: 12, lineHeight: 16, letterSpacing: 0.4, color: entry.colors.rust },
   label: { fontFamily: entry.fonts.bold, fontSize: 13, lineHeight: 18, color: entry.colors.muted },
   smallLabel: { fontSize: 12, color: entry.colors.subtle },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  back: { width: 40, height: 40, borderWidth: 1, borderColor: '#eee9df', borderRadius: 999, backgroundColor: '#ffffff', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
+  back: { width: 40, height: 40, borderWidth: 1, borderColor: palette.line, borderRadius: 999, backgroundColor: '#ffffff', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
   backLabel: { width: 'auto', alignSelf: 'flex-start', borderWidth: 0, backgroundColor: 'transparent' },
   pressed: { opacity: 0.65 },
   field: { gap: 4 },
@@ -68,5 +69,5 @@ export const ui = StyleSheet.create({
   link: { fontFamily: entry.fonts.semibold, color: entry.colors.rust, fontSize: 14, lineHeight: 20 },
   message: { fontFamily: entry.fonts.sans, fontSize: 14, lineHeight: 21, color: entry.colors.muted },
   error: { color: entry.colors.rust },
-  card: { backgroundColor: entry.colors.card, borderRadius: 24, padding: 20, gap: 12, shadowColor: '#8A5A2B', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.08, shadowRadius: 18, elevation: 3 },
+  card: { backgroundColor: entry.colors.card, borderRadius: 24, padding: 20, gap: 12, shadowColor: palette.ink, shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.05, shadowRadius: 22, elevation: 3 },
 });

@@ -9,7 +9,7 @@ type Props = { label: string; onPress: () => void; disabled?: boolean; loading?:
 
 /** Full-width call to action used by the entry flow and system screens. */
 export function PrimaryButton({ label, onPress, disabled, loading, icon, variant = 'default' }: Props) {
-  const fill = variant === 'entryGradient' ? entry.gradient : [palette.coral600, palette.coral600] as const;
+  const fill = variant === 'entryGradient' ? entry.gradient : [palette.ink, palette.ink] as const;
   return <Squish label={label} onPress={onPress} disabled={disabled || loading} style={[styles.shadow, (disabled || loading) && { opacity: 0.5 }]}>
     <LinearGradient colors={fill} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.button}>
       {loading ? <ActivityIndicator color={palette.white} /> : <View style={styles.row}><Text style={styles.label}>{label}</Text>{icon}</View>}
@@ -18,8 +18,8 @@ export function PrimaryButton({ label, onPress, disabled, loading, icon, variant
 }
 
 const styles = StyleSheet.create({
-  shadow: { borderRadius: radii.pill, ...glow(palette.coral600, 0.28) },
-  button: { minHeight: 56, borderRadius: radii.pill, paddingHorizontal: 22, alignItems: 'center', justifyContent: 'center' },
+  shadow: { borderRadius: radii.pill, ...glow(palette.violet, 0.2) },
+  button: { minHeight: 58, borderRadius: radii.pill, paddingHorizontal: 22, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   label: { ...type.button, fontSize: 16 },
 });

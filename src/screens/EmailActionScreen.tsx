@@ -42,7 +42,7 @@ export function EmailActionScreen({ recovery = false, initialEmail = '' }: { rec
     <EntryBack label="Login" onPress={() => router.replace('/(auth)/login')} />
     <View style={styles.vignette}>
       <Image source={entryAssets.recovery.imgImage} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />
-      <LinearGradient colors={['rgba(240,238,232,0)', 'rgba(240,238,232,0.4)', '#f0eee8']} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['rgba(242,241,247,0)', 'rgba(242,241,247,0.4)', '#F2F1F7']} style={StyleSheet.absoluteFill} />
     </View>
     <EntryHeading eyebrow={recovery ? 'Field recovery' : 'One more step'} title={recovery ? 'Find your way back.' : 'Check your email.'} />
     <Text style={ui.body}>{recovery ? 'Enter your email and we’ll send you a reset link to recover your field journal, pinned memories, and uncataloged paths.' : 'Confirm your email to finish creating your account. The link will bring you back to New Here.'}</Text>

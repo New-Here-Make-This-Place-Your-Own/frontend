@@ -1,6 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { isPremiumUser } from '@/providers/entitlements-provider';
-import { findMapTheme, mapThemes, tileUrl } from '@/theme/map-themes';
+import { findMapTheme, mapThemes } from '@/theme/map-themes';
+import { baseStyle } from '@/lib/map-style';
 
 jest.mock('@/lib/supabase', () => ({ supabase: { auth: {} } }));
 
@@ -14,10 +15,10 @@ describe('premium map themes', () => {
   it('offers free and premium themes and falls back to the default', () => {
     expect(mapThemes.some(t => !t.premium)).toBe(true);
     expect(mapThemes.some(t => t.premium)).toBe(true);
-    expect(findMapTheme('missing').id).toBe('paper');
+    expect(findMapTheme('missing').id).toBe('mist');
   });
 
-  it('builds CARTO tile URLs', () => {
-    expect(tileUrl(findMapTheme('night-market'), 14, 10, 11)).toMatch(/^https:\/\/[a-d]\.basemaps\.cartocdn\.com\/dark_all\/14\/10\/11@2x\.png$/);
+  it('points every mood at the OpenFreeMap vector tiles', () => {
+    expect(baseStyle(findMapTheme('night')).sources.openmaptiles).toMatchObject({ type: 'vector', url: 'https://tiles.openfreemap.org/planet' });
   });
 });
