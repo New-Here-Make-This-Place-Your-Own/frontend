@@ -1,47 +1,72 @@
 import { PropsWithChildren, ReactNode } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Image, ImageSource } from 'expo-image';
+import { ActivityIndicator, Pressable, ScrollView, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { entry } from '@/theme/entry';
+import { glow, motion, palette, radii, type } from '@/theme/pop';
+import { tap } from '@/lib/haptics';
 
-export function FieldPage({ title, icon, action, children }: PropsWithChildren<{ title: string; icon?: ImageSource; action?: ReactNode }>) {
-  return <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: '#fdfbf7' }}><ScrollView contentContainerStyle={field.page}>
+export function FieldPage({ title, action, children, background = palette.paper }: PropsWithChildren<{ title: string; action?: ReactNode; background?: string }>) {
+  return <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: background }}><ScrollView contentContainerStyle={field.page}>
     <StatusBar style="dark" />
-    <View style={field.header}><View style={field.row}>{icon && <Image source={icon} style={{ width: 22, height: 22 }} contentFit="contain" tintColor={entry.colors.rust} />}<Text style={field.brand}>{title}</Text></View>{action}</View>
+    <View style={field.header}><Text accessibilityRole="header" style={field.brand}>{title}</Text>{action}</View>
     {children}
   </ScrollView></SafeAreaView>;
 }
-export function FieldButton({ label, onPress, secondary = false, disabled = false, busy = false }: { label: string; onPress: () => void; secondary?: boolean; disabled?: boolean; busy?: boolean }) {
-  return <Pressable accessibilityRole="button" accessibilityState={{ disabled: disabled || busy, busy }} disabled={disabled || busy} onPress={onPress} style={({ pressed }) => [field.button, secondary && field.secondary, (pressed || disabled || busy) && { opacity: .55 }]}>
-    {busy ? <ActivityIndicator color={secondary ? entry.colors.rust : '#fff'} /> : <Text style={[field.buttonText, secondary && { color: entry.colors.rust }]}>{label}</Text>}
+
+/** A pressable that squishes on touch with a spring and a light haptic tick. */
+export function Squish({ onPress, disabled, style, children, label, selected }: PropsWithChildren<{ onPress: () => void; disabled?: boolean; style?: StyleProp<ViewStyle>; label?: string; selected?: boolean }>) {
+  const scale = useSharedValue(1);
+  const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled, selected }} disabled={disabled}
+    onPressIn={() => scale.set(withSpring(0.95, motion.press))} onPressOut={() => scale.set(withSpring(1, motion.press))}
+    onPress={() => { tap(); onPress(); }}>
+    <Animated.View style={[style, animated]}>{children}</Animated.View>
   </Pressable>;
 }
+
+type ButtonTone = 'primary' | 'secondary' | 'light' | 'ink';
+export function FieldButton({ label, onPress, secondary = false, tone, disabled = false, busy = false, icon, wide = false }: { label: string; onPress: () => void; secondary?: boolean; tone?: ButtonTone; disabled?: boolean; busy?: boolean; icon?: ReactNode; wide?: boolean }) {
+  const t: ButtonTone = tone ?? (secondary ? 'secondary' : 'primary');
+  const fg = t === 'primary' || t === 'ink' ? palette.white : palette.ink;
+  return <Squish label={label} disabled={disabled || busy} onPress={onPress} style={[field.button, field[t], t === 'primary' && glow(palette.coral600, 0.25), wide && { alignSelf: 'stretch' }, (disabled || busy) && { opacity: .5 }]}>
+    {busy ? <ActivityIndicator color={fg} /> : <>{icon}<Text style={[type.button, { color: fg }]}>{label}</Text></>}
+  </Squish>;
+}
+
+export function Pill({ label, color = palette.ink, background = palette.white }: { label: string; color?: string; background?: string }) {
+  return <View style={[field.pill, { backgroundColor: background }]}><Text style={[type.label, { color }]}>{label}</Text></View>;
+}
+
 export function FieldNotice({ error, loading, empty, retry }: { error?: string; loading?: boolean; empty?: string; retry?: () => void }) {
   if (error) return <View style={field.notice}><Text accessibilityRole="alert" style={field.error}>{error}</Text>{retry && <FieldButton label="Try again" onPress={retry} secondary />}</View>;
-  if (loading) return <ActivityIndicator accessibilityLabel="Loading" color={entry.colors.rust} style={{ padding: 24 }} />;
-  if (empty) return <View style={field.notice}><Text style={field.body}>{empty}</Text></View>;
+  if (loading) return <View style={field.skeletonWrap} accessibilityLabel="Loading"><View style={field.skeleton} /><View style={[field.skeleton, { width: '60%' }]} /></View>;
+  if (empty) return <View style={field.notice}><Text style={type.body}>{empty}</Text></View>;
   return null;
 }
+
 export const field = StyleSheet.create({
-  page: { width: '100%', alignSelf: 'center', flexGrow: 1, maxWidth: 560, paddingHorizontal: 20, backgroundColor: '#fdfbf7', paddingTop: 8, paddingBottom: 32, gap: 24 },
-  header: { minHeight: 56, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: '#f3e8dc', gap: 12, paddingBottom: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
-  brand: { fontFamily: entry.fonts.serif, fontSize: 26, color: entry.colors.ink },
-  title: { fontFamily: entry.fonts.serif, fontSize: 34, lineHeight: 40, color: entry.colors.ink },
-  heading: { fontFamily: entry.fonts.serif, fontSize: 26, lineHeight: 32, color: entry.colors.ink },
-  body: { fontFamily: entry.fonts.sans, fontSize: 14, lineHeight: 23, color: '#6b625b' },
-  caption: { fontFamily: entry.fonts.sans, fontSize: 11, lineHeight: 18, color: '#6b625b' },
-  eyebrow: { fontFamily: entry.fonts.bold, fontSize: 10, lineHeight: 17, letterSpacing: 1.1, textTransform: 'uppercase', color: entry.colors.rust },
-  italic: { fontFamily: entry.fonts.italic, fontSize: 21, lineHeight: 29, color: '#6b625b' },
-  card: { backgroundColor: '#fffefb', borderRadius: 20, padding: 20, gap: 14, borderWidth: 1, borderColor: '#f3e6dc' },
-  button: { backgroundColor: entry.colors.coral, paddingHorizontal: 20, paddingVertical: 13, minHeight: 46, borderRadius: 999, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start', maxWidth: '100%' },
-  secondary: { backgroundColor: '#fff5ee', borderWidth: 1, borderColor: '#efd8ca' },
-  buttonText: { fontFamily: entry.fonts.semibold, fontSize: 12, lineHeight: 18, color: '#fff', textAlign: 'center' },
-  badge: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, backgroundColor: '#faede1', alignSelf: 'flex-start', maxWidth: '100%' },
-  notice: { padding: 20, backgroundColor: '#f5f1eb', borderRadius: 16, gap: 12 },
-  error: { fontFamily: entry.fonts.sans, fontSize: 13, lineHeight: 21, color: entry.colors.rust },
+  page: { width: '100%', alignSelf: 'center', flexGrow: 1, maxWidth: 560, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40, gap: 24 },
+  header: { minHeight: 56, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
+  brand: type.title,
+  title: type.title,
+  heading: type.heading,
+  body: type.body,
+  caption: type.small,
+  eyebrow: type.label,
+  card: { backgroundColor: palette.card, borderRadius: radii.lg, padding: 20, gap: 14, ...glow('#8A5A2B', 0.08) },
+  button: { flexDirection: 'row', gap: 8, paddingHorizontal: 22, paddingVertical: 14, minHeight: 50, borderRadius: radii.pill, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start', maxWidth: '100%' },
+  primary: { backgroundColor: palette.coral600 },
+  secondary: { backgroundColor: palette.white, borderWidth: 1.5, borderColor: palette.line },
+  light: { backgroundColor: 'rgba(255,255,255,0.92)' },
+  ink: { backgroundColor: palette.ink },
+  pill: { paddingVertical: 7, paddingHorizontal: 12, borderRadius: radii.pill, alignSelf: 'flex-start', maxWidth: '100%' },
+  badge: { paddingVertical: 7, paddingHorizontal: 12, borderRadius: radii.pill, backgroundColor: palette.white, alignSelf: 'flex-start' },
+  notice: { padding: 20, backgroundColor: palette.white, borderRadius: radii.md, gap: 12 },
+  error: { ...type.body, color: palette.coral700 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { minHeight: 42, paddingHorizontal: 15, paddingVertical: 10, borderRadius: 999, borderWidth: 1, borderColor: '#eadfd5', backgroundColor: '#fffdf9' },
-  chipActive: { backgroundColor: '#faede1', borderColor: '#fa6b50' },
+  chip: { minHeight: 42, paddingHorizontal: 16, paddingVertical: 10, borderRadius: radii.pill, backgroundColor: palette.white, borderWidth: 1.5, borderColor: palette.line, justifyContent: 'center' },
+  chipActive: { backgroundColor: palette.ink, borderColor: palette.ink },
+  skeletonWrap: { gap: 10, padding: 4 },
+  skeleton: { height: 18, borderRadius: 9, backgroundColor: '#F3E8DA', width: '100%' },
 });
